@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RSHS R02 Research Repository</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.38.0/dist/umd/supabase.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; }
+    .font-display { font-family: 'DM Serif Display', serif; }
+    .app-scroll { overflow-y: auto; }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+    .card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
+    .toast-slide { animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+    .modal-overlay { animation: overlayIn 0.2s ease; }
+    @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+    .tab-active { border-bottom: 3px solid; font-weight: 600; }
+    textarea, input, select { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full app-scroll" style="background: #0f1729;">
+   <!-- Toast Container -->
+   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2"></div><!-- Header -->
+   <header class="relative overflow-hidden" style="background: linear-gradient(135deg, #0f1729 0%, #1a2744 50%, #1e3a5f 100%);">
+    <div class="absolute inset-0 opacity-10">
+     <svg width="100%" height="100%"><defs>
+       <pattern id="grid" width="40" height="40" patternunits="userSpaceOnUse">
+        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="0.5" />
+       </pattern>
+      </defs><rect width="100%" height="100%" fill="url(#grid)" />
+     </svg>
+    </div>
+    <div class="relative max-w-6xl mx-auto px-4 py-8 sm:py-12">
+     <div class="flex items-center gap-3 mb-3">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: #e8b931;">
+       <svg width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="#0f1729" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+       </svg>
+      </div>
+      <div>
+       <p class="text-xs font-semibold tracking-widest uppercase" style="color: #e8b931;">Research Repository</p>
+      </div>
+     </div>
+     <h1 id="el-school-name" class="font-display text-3xl sm:text-4xl md:text-5xl mb-2" style="color: #f0f4fc;">Regional Science High School</h1>
+     <p id="el-region-label" class="text-lg sm:text-xl font-light mb-4" style="color: #8ba3c7;">Region 02 — Cagayan Valley</p>
+     <p id="el-welcome-text" class="max-w-2xl text-sm sm:text-base" style="color: #6b8bb5;">Explore and contribute to our growing collection of student research papers, theses, and scientific investigations.</p>
+     <div class="flex flex-wrap gap-3 mt-6">
+      <button onclick="showView('browse')" class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all" style="background: #e8b931; color: #0f1729;" onmouseenter="this.style.background='#f0c843'" onmouseleave="this.style.background='#e8b931'"> <i data-lucide="search" style="width:16px;height:16px;"></i> Browse Papers </button> <button onclick="showView('upload')" class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold border transition-all" style="border-color: #3a5a8a; color: #c0d0e8; background: rgba(255,255,255,0.05);" onmouseenter="this.style.background='rgba(255,255,255,0.1)'" onmouseleave="this.style.background='rgba(255,255,255,0.05)'"> <i data-lucide="upload" style="width:16px;height:16px;"></i> Upload Research </button>
+     </div><!-- Stats -->
+     <div class="flex flex-wrap gap-6 mt-8 pt-6" style="border-top: 1px solid rgba(255,255,255,0.08);">
+      <div><span id="stat-total" class="font-display text-2xl" style="color: #e8b931;">0</span>
+       <p class="text-xs mt-1" style="color: #6b8bb5;">Total Papers</p>
+      </div>
+      <div><span id="stat-categories" class="font-display text-2xl" style="color: #e8b931;">0</span>
+       <p class="text-xs mt-1" style="color: #6b8bb5;">Categories</p>
+      </div>
+     </div>
+    </div>
+   </header><!-- Main Content -->
+   <main class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Browse View -->
+    <div id="view-browse" class="fade-in">
+     <!-- Search & Filter -->
+     <div class="flex flex-col sm:flex-row gap-3 mb-6">
+      <div class="relative flex-1">
+       <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2" style="width:18px;height:18px;color:#6b8bb5;"></i> <input id="search-input" type="text" placeholder="Search by title, author, or keyword..." class="w-full pl-10 pr-4 py-3 rounded-xl text-sm outline-none" style="background: #1a2744; border: 1px solid #2a3f63; color: #e0e8f5;" oninput="filterPapers()">
+      </div><select id="filter-category" class="px-4 py-3 rounded-xl text-sm outline-none cursor-pointer" style="background: #1a2744; border: 1px solid #2a3f63; color: #e0e8f5;" onchange="filterPapers()"> <option value="">All Categories</option> <option value="Biology">Biology</option> <option value="Chemistry">Chemistry</option> <option value="Physics">Physics</option> <option value="Mathematics">Mathematics</option> <option value="Environmental Science">Environmental Science</option> <option value="Computer Science">Computer Science</option> <option value="Social Science">Social Science</option> <option value="Engineering">Engineering</option> <option value="Other">Other</option> </select> <select id="filter-year" class="px-4 py-3 rounded-xl text-sm outline-none cursor-pointer" style="background: #1a2744; border: 1px solid #2a3f63; color: #e0e8f5;" onchange="filterPapers()"> <option value="">All Years</option> </select>
+     </div><!-- Papers Grid -->
+     <div id="papers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+     </div>
+     <div id="empty-state" class="text-center py-16 fade-in" style="display:none;">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-2xl flex items-center justify-center" style="background: #1a2744;">
+       <i data-lucide="book-open" style="width:36px;height:36px;color:#3a5a8a;"></i>
+      </div>
+      <p class="text-lg font-semibold mb-1" style="color: #8ba3c7;">No research papers yet</p>
+      <p class="text-sm mb-4" style="color: #5a7a9f;">Be the first to contribute by uploading your research!</p><button onclick="showView('upload')" class="px-5 py-2.5 rounded-lg text-sm font-semibold" style="background: #e8b931; color: #0f1729;">Upload Research</button>
+     </div>
+     <div id="no-results" class="text-center py-16 fade-in" style="display:none;">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-2xl flex items-center justify-center" style="background: #1a2744;">
+       <i data-lucide="search-x" style="width:36px;height:36px;color:#3a5a8a;"></i>
+      </div>
+      <p class="text-lg font-semibold mb-1" style="color: #8ba3c7;">No matching papers found</p>
+      <p class="text-sm" style="color: #5a7a9f;">Try adjusting your search or filters.</p>
+     </div>
+    </div><!-- Upload View -->
+    <div id="view-upload" class="fade-in" style="display:none;">
+     <button onclick="showView('browse')" class="flex items-center gap-2 text-sm mb-6 transition-colors" style="color: #8ba3c7;" onmouseenter="this.style.color='#e8b931'" onmouseleave="this.style.color='#8ba3c7'"> <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Back to Repository </button>
+     <div class="rounded-2xl p-6 sm:p-8" style="background: #141e35; border: 1px solid #2a3f63;">
+      <h2 class="font-display text-2xl mb-1" style="color: #f0f4fc;">Upload Research Paper</h2>
+      <p class="text-sm mb-6" style="color: #6b8bb5;">Fill in the details and attach your research document.</p>
+      <form id="upload-form" onsubmit="handleUpload(event)" class="space-y-5">
+       <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div class="sm:col-span-2">
+         <label for="inp-title" class="block text-sm font-medium mb-1.5" style="color: #c0d0e8;">Research Title *</label> <input id="inp-title" type="text" required class="w-full px-4 py-3 rounded-xl text-sm outline-none" style="background: #1a2744; border: 1px solid #2a3f63; color: #e0e8f5;" placeholder="Enter the full title of your research">
+        </div>
+        <div class="sm:col-span-2">
+         <label for="inp-authors" class="block text-sm font-medium mb-1.5" style="color: #c0d0e8;">Authors * <span class="font-normal" style="color:#6b8bb5;">(separate with commas)</span></label> <input id="inp-authors" type="text" required class="w-full px-4 py-3 rounded-xl text-sm outline-none" style="background: #1a2744; border: 1px solid #2a3f63; color: #e0e8f5;" placeholder="e.g., Dela Cruz, J., Santos, M.">
+        </div>
+        <div>
+         <label for="inp-category" class="block text-sm font-medium mb-1.5" style="color: #c0d0e8;">Category *</label> <select id="inp-category" required class="w-full px-4 py-3 rounded-xl text-sm outline-none cursor-pointer" style="background: #1a2744; border: 1px solid #2a3f63; color: #e0e8f5;"> <option value="">Select category</option> <option>Biology</option><option>Chemistry</option><option>Physics</option> <option>Mathematics</option><option>Environmental Science</option> <option>Computer Science</option><option>Social Science</option> <option>Engineering</option><option>Other</option> </select>
+        </div>
+        <div>
+         <label for="inp-year" class="block text-sm font-medium mb-1.5" style="color: #c0d0e8;">Year *</label> <input id="inp-year" type="number" required min="2000" max="2099" class="w-full px-4 py-3 rounded-xl text-sm outline-none" style="background: #1a2744; border: 1px solid #2a3f63; color: #e0e8f5;" placeholder="e.g., 2024">
+        </div>
+        <div class="sm:col-span-2">
+         <label for="inp-keywords" class="block text-sm font-medium mb-1.5" style="color: #c0d0e8;">Keywords <span class="font-normal" style="color:#6b8bb5;">(separate with commas)</span></label> <input id="inp-keywords" type="text" class="w-full px-4 py-3 rounded-xl text-sm outline-none" style="background: #1a2744; border: 1px solid #2a3f63; color: #e0e8f5;" placeholder="e.g., water quality, biodiversity, pH levels">
+        </div>
+        <div class="sm:col-span-2">
+         <label for="inp-abstract" class="block text-sm font-medium mb-1.5" style="color: #c0d0e8;">Abstract *</label> <textarea id="inp-abstract" required rows="4" class="w-full px-4 py-3 rounded-xl text-sm outline-none resize-y" style="background: #1a2744; border: 1px solid #2a3f63; color: #e0e8f5;" placeholder="Provide a brief summary of the research..."></textarea>
+        </div>
+        <div class="sm:col-span-2">
+         <label class="block text-sm font-medium mb-1.5" style="color: #c0d0e8;">Attach File <span class="font-normal" style="color:#6b8bb5;">(PDF, DOC, DOCX - downloads to your device)</span></label>
+         <div id="file-drop" class="relative rounded-xl p-8 text-center cursor-pointer transition-colors" style="border: 2px dashed #2a3f63; background: #0f1729;" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.style.borderColor='#e8b931'" ondragleave="this.style.borderColor='#2a3f63'" ondrop="handleFileDrop(event)">
+          <i data-lucide="upload-cloud" class="mx-auto mb-2" style="width:32px;height:32px;color:#3a5a8a;"></i>
+          <p class="text-sm font-medium" style="color: #8ba3c7;">Click or drag &amp; drop your file here</p>
+          <p class="text-xs mt-1" style="color: #5a7a9f;">PDF, DOC, DOCX (files stored in the repository)</p><input id="file-input" type="file" accept=".pdf,.doc,.docx" class="hidden" onchange="handleFileSelect(this)">
+         </div>
+         <div id="file-info" class="mt-2 flex items-center gap-2 text-sm" style="color: #8ba3c7; display:none;">
+          <i data-lucide="file-text" style="width:16px;height:16px;color:#e8b931;"></i> <span id="file-name-display"></span> <button type="button" onclick="clearFile()" class="ml-auto" style="color:#e05555;"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+         </div>
+        </div>
+       </div>
+       <div id="upload-error" class="text-sm p-3 rounded-lg" style="background: rgba(224,85,85,0.1); color: #e05555; display:none;"></div>
+       <div class="flex justify-end gap-3 pt-2">
+        <button type="button" onclick="showView('browse')" class="px-5 py-2.5 rounded-lg text-sm font-medium" style="color: #8ba3c7; background: rgba(255,255,255,0.05);">Cancel</button> <button type="submit" id="btn-upload" class="flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold transition-all" style="background: #e8b931; color: #0f1729;"> <i data-lucide="upload" style="width:16px;height:16px;"></i> <span id="btn-upload-text">Publish Paper</span> </button>
+       </div>
+      </form>
+     </div>
+    </div>
+   </main><!-- Detail Modal -->
+   <div id="detail-modal" class="fixed inset-0 z-40 flex items-center justify-center p-4" style="display:none; background: rgba(0,0,0,0.7);" onclick="if(event.target===this)closeDetail()">
+    <div class="modal-overlay w-full max-w-2xl max-h-[90%] overflow-y-auto rounded-2xl p-6 sm:p-8" style="background: #141e35; border: 1px solid #2a3f63;">
+     <div class="flex justify-between items-start mb-4">
+      <span id="detail-category" class="text-xs font-semibold px-3 py-1 rounded-full" style="background: rgba(232,185,49,0.15); color: #e8b931;"></span> <button onclick="closeDetail()" class="p-1 rounded-lg transition-colors" style="color: #6b8bb5;" onmouseenter="this.style.color='#e0e8f5'" onmouseleave="this.style.color='#6b8bb5'"><i data-lucide="x" style="width:20px;height:20px;"></i></button>
+     </div>
+     <h2 id="detail-title" class="font-display text-xl sm:text-2xl mb-2" style="color: #f0f4fc;"></h2>
+     <p id="detail-authors" class="text-sm mb-1" style="color: #e8b931;"></p>
+     <p id="detail-year" class="text-xs mb-5" style="color: #6b8bb5;"></p>
+     <div class="mb-5">
+      <h3 class="text-xs font-semibold uppercase tracking-wider mb-2" style="color: #6b8bb5;">Abstract</h3>
+      <p id="detail-abstract" class="text-sm leading-relaxed" style="color: #c0d0e8;"></p>
+     </div>
+     <div id="detail-keywords-wrap" class="mb-5" style="display:none;">
+      <h3 class="text-xs font-semibold uppercase tracking-wider mb-2" style="color: #6b8bb5;">Keywords</h3>
+      <div id="detail-keywords" class="flex flex-wrap gap-2"></div>
+     </div><!-- Citation Section -->
+     <div class="mb-5">
+      <h3 class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: #6b8bb5;">Citations</h3>
+      <div class="flex gap-1 mb-3 flex-wrap">
+       <button onclick="showCitation('apa')" id="cite-tab-apa" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors tab-active" style="color: #e8b931; border-color: #e8b931; background: rgba(232,185,49,0.1); border-bottom: 3px solid;">APA</button> <button onclick="showCitation('mla')" id="cite-tab-mla" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors" style="color: #6b8bb5; background: transparent; border-bottom: 3px solid transparent;">MLA</button> <button onclick="showCitation('chicago')" id="cite-tab-chicago" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors" style="color: #6b8bb5; background: transparent; border-bottom: 3px solid transparent;">Chicago</button> <button onclick="showCitation('bibtex')" id="cite-tab-bibtex" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors" style="color: #6b8bb5; background: transparent; border-bottom: 3px solid transparent;">BibTeX</button>
+      </div>
+      <div class="relative rounded-xl p-4" style="background: #0f1729; border: 1px solid #2a3f63;">
+       <p id="citation-text" class="text-sm leading-relaxed pr-10 whitespace-pre-wrap" style="color: #c0d0e8; font-family: 'Courier New', monospace; font-size: 0.85rem;"></p><button onclick="copyCitation()" class="absolute top-3 right-3 p-2 rounded-lg transition-colors" style="color: #6b8bb5; background: rgba(255,255,255,0.05);" onmouseenter="this.style.background='rgba(255,255,255,0.1)'" onmouseleave="this.style.background='rgba(255,255,255,0.05)'" title="Copy citation"> <i data-lucide="copy" style="width:14px;height:14px;"></i> </button>
+      </div>
+     </div><!-- Actions -->
+     <div class="flex flex-wrap gap-3 pt-3" style="border-top: 1px solid #2a3f63;">
+      <button id="btn-download" onclick="downloadPaper()" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors" style="background: #e8b931; color: #0f1729;" title="Download to your device"> <i data-lucide="download" style="width:16px;height:16px;"></i> Download File </button> <button id="btn-delete" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors" style="background: rgba(224,85,85,0.15); color: #e05555;"> <i data-lucide="trash-2" style="width:16px;height:16px;"></i> <span id="btn-delete-text">Delete</span> </button>
+     </div>
+     <div id="delete-confirm" class="mt-3 p-3 rounded-lg flex items-center gap-3" style="background: rgba(224,85,85,0.1); border: 1px solid rgba(224,85,85,0.3); display:none;">
+      <p class="text-sm flex-1" style="color: #e05555;">Are you sure you want to delete this paper?</p><button onclick="confirmDelete()" class="px-4 py-1.5 rounded-lg text-xs font-semibold" style="background: #e05555; color: white;">Yes, Delete</button> <button onclick="cancelDelete()" class="px-4 py-1.5 rounded-lg text-xs font-semibold" style="background: rgba(255,255,255,0.1); color: #c0d0e8;">Cancel</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+  // Supabase Configuration
+  const SUPABASE_URL = 'https://hsszyaengrgsazcckcva.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhzc3p5YWVuZ3Jnc2F6Y2NrY3ZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM3Mjk3NjgsImV4cCI6MjA4OTMwNTc2OH0.iHZ8Y35CLM2NMaboYEOl0RVoVlxFV1eDEcnnRc3RoQQ';
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // State
+  let allPapers = [];
+  let currentPaper = null;
+  let selectedFile = null;
+  let currentCiteFormat = 'apa';
+  let deleteMode = false;
+
+  const defaultConfig = {
+    school_name: 'Regional Science High School',
+    region_label: 'Region 02 — Cagayan Valley',
+    welcome_text: 'Explore and contribute to our growing collection of student research papers, on life science and robotics.',
+    background_color: '#0f1729',
+    surface_color: '#141e35',
+    text_color: '#c0d0e8',
+    accent_color: '#e8b931',
+    secondary_action_color: '#6b8bb5',
+    font_family: 'DM Serif Display',
+    font_size: 16
+  };
+
+  // Element SDK
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => {
+      const c = { ...defaultConfig, ...config };
+      document.getElementById('el-school-name').textContent = c.school_name;
+      document.getElementById('el-region-label').textContent = c.region_label;
+      document.getElementById('el-welcome-text').textContent = c.welcome_text;
+
+      // Font
+      const displayFont = `${c.font_family}, serif`;
+      document.querySelectorAll('.font-display').forEach(el => el.style.fontFamily = displayFont);
+
+      // Font size
+      const base = c.font_size || 16;
+      document.querySelectorAll('.font-display').forEach(el => {
+        if (el.tagName === 'H1') el.style.fontSize = `${base * 2.5}px`;
+        else if (el.tagName === 'H2') el.style.fontSize = `${base * 1.5}px`;
+        else if (el.tagName === 'SPAN') el.style.fontSize = `${base * 1.5}px`;
+      });
+
+      // Colors
+      document.getElementById('app').style.background = c.background_color;
+    },
+    mapToCapabilities: (config) => {
+      const c = { ...defaultConfig, ...config };
+      return {
+        recolorables: [
+          { get: () => c.background_color, set: v => { c.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+          { get: () => c.surface_color, set: v => { c.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+          { get: () => c.text_color, set: v => { c.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+          { get: () => c.accent_color, set: v => { c.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } },
+          { get: () => c.secondary_action_color, set: v => { c.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => c.font_family,
+          set: v => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: {
+          get: () => c.font_size,
+          set: v => { c.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+        }
+      };
+    },
+    mapToEditPanelValues: (config) => {
+      const c = { ...defaultConfig, ...config };
+      return new Map([
+        ['school_name', c.school_name],
+        ['region_label', c.region_label],
+        ['welcome_text', c.welcome_text]
+      ]);
+    }
+  });
+
+  // Data SDK
+  const dataHandler = {
+    onDataChanged(data) {
+      allPapers = data;
+      updateStats();
+      updateYearFilter();
+      renderPapers();
+    }
+  };
+  window.dataSdk.init(dataHandler);
+
+  // Helpers
+  function showToast(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = 'toast-slide flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium shadow-lg';
+    el.style.background = type === 'success' ? '#1a3a2a' : '#3a1a1a';
+    el.style.color = type === 'success' ? '#6ee7a0' : '#f87171';
+    el.style.border = `1px solid ${type === 'success' ? '#2a5a3a' : '#5a2a2a'}`;
+    el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" style="width:16px;height:16px;"></i> ${msg}`;
+    document.getElementById('toast-container').appendChild(el);
+    lucide.createIcons({ nodes: [el] });
+    setTimeout(() => el.remove(), 3000);
+  }
+
+  function showView(view) {
+    document.getElementById('view-browse').style.display = view === 'browse' ? 'block' : 'none';
+    document.getElementById('view-upload').style.display = view === 'upload' ? 'block' : 'none';
+    if (view === 'upload') {
+      document.getElementById('upload-form').reset();
+      clearFile();
+      document.getElementById('upload-error').style.display = 'none';
+    }
+    lucide.createIcons();
+  }
+
+  function updateStats() {
+    document.getElementById('stat-total').textContent = allPapers.length;
+    const cats = new Set(allPapers.map(p => p.category));
+    document.getElementById('stat-categories').textContent = cats.size;
+  }
+
+  function updateYearFilter() {
+    const sel = document.getElementById('filter-year');
+    const current = sel.value;
+    const years = [...new Set(allPapers.map(p => p.year))].sort((a, b) => b - a);
+    sel.innerHTML = '<option value="">All Years</option>';
+    years.forEach(y => {
+      const opt = document.createElement('option');
+      opt.value = y; opt.textContent = y;
+      sel.appendChild(opt);
+    });
+    sel.value = current;
+  }
+
+  function filterPapers() {
+    renderPapers();
+  }
+
+  function getFilteredPapers() {
+    const q = document.getElementById('search-input').value.toLowerCase().trim();
+    const cat = document.getElementById('filter-category').value;
+    const yr = document.getElementById('filter-year').value;
+    return allPapers.filter(p => {
+      if (cat && p.category !== cat) return false;
+      if (yr && p.year != yr) return false;
+      if (q) {
+        const searchable = `${p.title} ${p.authors} ${p.keywords || ''}`.toLowerCase();
+        if (!searchable.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderPapers() {
+    const grid = document.getElementById('papers-grid');
+    const filtered = getFilteredPapers();
+    const empty = document.getElementById('empty-state');
+    const noResults = document.getElementById('no-results');
+
+    if (allPapers.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      noResults.style.display = 'none';
+      lucide.createIcons();
+      return;
+    }
+
+    empty.style.display = 'none';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '';
+      noResults.style.display = 'block';
+      lucide.createIcons();
+      return;
+    }
+
+    noResults.style.display = 'none';
+
+    const existingCards = new Map([...grid.children].map(el => [el.dataset.id, el]));
+    const fragment = document.createDocumentFragment();
+
+    filtered.forEach(paper => {
+      const id = paper.__backendId;
+      if (existingCards.has(id)) {
+        const card = existingCards.get(id);
+        updateCard(card, paper);
+        fragment.appendChild(card);
+        existingCards.delete(id);
+      } else {
+        fragment.appendChild(createCard(paper));
+      }
+    });
+
+    existingCards.forEach(el => el.remove());
+    grid.innerHTML = '';
+    grid.appendChild(fragment);
+    lucide.createIcons();
+  }
+
+  function createCard(paper) {
+    const card = document.createElement('div');
+    card.dataset.id = paper.__backendId;
+    card.className = 'card-hover rounded-xl p-5 cursor-pointer fade-in';
+    card.style.cssText = 'background: #141e35; border: 1px solid #2a3f63;';
+    card.onclick = () => openDetail(paper.__backendId);
+    updateCard(card, paper);
+    return card;
+  }
+
+  function updateCard(card, paper) {
+    const abstract = (paper.abstract || '').slice(0, 120);
+    card.innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background: rgba(232,185,49,0.12); color: #e8b931;">${paper.category}</span>
+        <span class="text-xs" style="color: #5a7a9f;">${paper.year}</span>
+      </div>
+      <h3 class="font-display text-base mb-2 line-clamp-2" style="color: #f0f4fc;">${paper.title}</h3>
+      <p class="text-xs mb-3" style="color: #e8b931;">${paper.authors}</p>
+      <p class="text-xs leading-relaxed" style="color: #6b8bb5;">${abstract}${paper.abstract && paper.abstract.length > 120 ? '...' : ''}</p>
+      ${paper.file_name ? `<div class="flex items-center gap-1.5 mt-3 pt-3" style="border-top: 1px solid #2a3f63;"><i data-lucide="cloud" style="width:12px;height:12px;color:#3a5a8a;"></i><span class="text-xs" style="color:#5a7a9f;">Cloud Storage</span></div>` : ''}
+    `;
+  }
+
+  function generateCitations(paper) {
+    const allAuthors = paper.authors || 'Unknown';
+    const title = paper.title || 'Untitled';
+    const year = paper.year || new Date().getFullYear();
+    const school = 'Regional Science High School for Region 02';
+
+    // APA 7th
+    const apa = `${allAuthors} (${year}). ${title}. ${school}.`;
+    
+    // MLA 9th
+    const mla = `${allAuthors}. "${title}." ${school}, ${year}.`;
+    
+    // Chicago
+    const chicago = `${allAuthors}. "${title}." ${school}, ${year}.`;
+
+    // BibTeX format
+    const bibTexKey = title.split(' ')[0].toLowerCase() + year;
+    const bibtex = `@thesis{${bibTexKey},
+  author = {${allAuthors}},
+  title = {${title}},
+  school = {${school}},
+  year = {${year}}
+}`;
+
+    return { apa, mla, chicago, bibtex };
+  }
+
+  function showCitation(format) {
+    currentCiteFormat = format;
+    if (!currentPaper) return;
+    const cites = generateCitations(currentPaper);
+    document.getElementById('citation-text').textContent = cites[format];
+
+    ['apa', 'mla', 'chicago', 'bibtex'].forEach(f => {
+      const tab = document.getElementById(`cite-tab-${f}`);
+      if (f === format) {
+        tab.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors tab-active';
+        tab.style.color = '#e8b931';
+        tab.style.borderColor = '#e8b931';
+        tab.style.background = 'rgba(232,185,49,0.1)';
+      } else {
+        tab.className = 'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors';
+        tab.style.color = '#6b8bb5';
+        tab.style.borderColor = 'transparent';
+        tab.style.background = 'transparent';
+      }
+    });
+  }
+
+  function copyCitation() {
+    const text = document.getElementById('citation-text').textContent;
+    navigator.clipboard.writeText(text).then(() => showToast('Citation copied!')).catch(() => showToast('Could not copy', 'error'));
+  }
+
+  // Detail Modal
+  function openDetail(id) {
+    const paper = allPapers.find(p => p.__backendId === id);
+    if (!paper) return;
+    currentPaper = paper;
+    deleteMode = false;
+    document.getElementById('delete-confirm').style.display = 'none';
+    document.getElementById('btn-delete-text').textContent = 'Delete';
+
+    document.getElementById('detail-category').textContent = paper.category;
+    document.getElementById('detail-title').textContent = paper.title;
+    document.getElementById('detail-authors').textContent = paper.authors;
+    document.getElementById('detail-year').textContent = `Published ${paper.year}`;
+    document.getElementById('detail-abstract').textContent = paper.abstract;
+
+    const kwWrap = document.getElementById('detail-keywords-wrap');
+    const kwContainer = document.getElementById('detail-keywords');
+    if (paper.keywords && paper.keywords.trim()) {
+      kwWrap.style.display = 'block';
+      kwContainer.innerHTML = paper.keywords.split(',').map(k => `<span class="text-xs px-2.5 py-1 rounded-full" style="background: rgba(139,163,199,0.1); color: #8ba3c7;">${k.trim()}</span>`).join('');
+    } else {
+      kwWrap.style.display = 'none';
+    }
+
+    // File download
+    const dlBtn = document.getElementById('btn-download');
+    if (paper.file_name && paper.file_url) {
+      dlBtn.style.display = 'flex';
+    } else {
+      dlBtn.style.display = 'none';
+    }
+
+    showCitation('apa');
+    document.getElementById('detail-modal').style.display = 'flex';
+    lucide.createIcons();
+  }
+
+  function closeDetail() {
+    document.getElementById('detail-modal').style.display = 'none';
+    currentPaper = null;
+  }
+
+  // File handling
+  function handleFileSelect(input) {
+    if (input.files && input.files[0]) {
+      selectedFile = input.files[0];
+      showFileInfo(selectedFile.name);
+    }
+  }
+
+  function handleFileDrop(e) {
+    e.preventDefault();
+    e.currentTarget.style.borderColor = '#2a3f63';
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      selectedFile = e.dataTransfer.files[0];
+      document.getElementById('file-input').files = e.dataTransfer.files;
+      showFileInfo(selectedFile.name);
+    }
+  }
+
+  function showFileInfo(name) {
+    document.getElementById('file-info').style.display = 'flex';
+    document.getElementById('file-name-display').textContent = name;
+    lucide.createIcons();
+  }
+
+  function clearFile() {
+    selectedFile = null;
+    document.getElementById('file-input').value = '';
+    document.getElementById('file-info').style.display = 'none';
+  }
+
+  async function uploadFileToCloud(file, paperId) {
+    try {
+      const timestamp = Date.now();
+      const sanitizedName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const cloudPath = `papers/${paperId}/${timestamp}_${sanitizedName}`;
+      
+      const { data, error } = await supabase.storage
+        .from('research-papers')
+        .upload(cloudPath, file, {
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (error) throw error;
+
+      const { data: publicData } = supabase.storage
+        .from('research-papers')
+        .getPublicUrl(cloudPath);
+
+      return { url: publicData.publicUrl, size: file.size };
+    } catch (error) {
+      console.error('Upload error:', error);
+      throw error;
+    }
+  }
+
+  async function downloadPaper() {
+    if (!currentPaper || !currentPaper.file_url) return;
+    
+    try {
+      const dlBtn = document.getElementById('btn-download');
+      dlBtn.disabled = true;
+      dlBtn.style.opacity = '0.6';
+      
+      const link = document.createElement('a');
+      link.href = currentPaper.file_url;
+      link.download = currentPaper.file_name || 'research_paper';
+      link.target = '_blank';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      showToast('File downloaded to your device!');
+      
+      dlBtn.disabled = false;
+      dlBtn.style.opacity = '1';
+    } catch (err) {
+      showToast('Failed to download file', 'error');
+    }
+  }
+
+  // Upload
+  async function handleUpload(e) {
+    e.preventDefault();
+    const errEl = document.getElementById('upload-error');
+    errEl.style.display = 'none';
+
+    if (allPapers.length >= 999) {
+      errEl.textContent = 'Maximum limit of 999 papers reached. Please delete some papers first.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const title = document.getElementById('inp-title').value.trim();
+    const authors = document.getElementById('inp-authors').value.trim();
+    const category = document.getElementById('inp-category').value;
+    const year = parseInt(document.getElementById('inp-year').value);
+    const keywords = document.getElementById('inp-keywords').value.trim();
+    const abstract = document.getElementById('inp-abstract').value.trim();
+
+    if (!title || !authors || !category || !year || !abstract) {
+      errEl.textContent = 'Please fill in all required fields.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const btn = document.getElementById('btn-upload');
+    const btnText = document.getElementById('btn-upload-text');
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+    btnText.textContent = 'Publishing...';
+
+    const cites = generateCitations({ title, authors, year });
+    const record = {
+      title, authors, category, year, keywords, abstract,
+      file_name: selectedFile ? selectedFile.name : '',
+      file_type: selectedFile ? selectedFile.type : '',
+      has_file: !!selectedFile,
+      file_url: '',
+      file_size: selectedFile ? selectedFile.size : 0,
+      citation_apa: cites.apa,
+      citation_mla: cites.mla,
+      citation_chicago: cites.chicago,
+      citation_bibtex: cites.bibtex,
+      created_at: new Date().toISOString()
+    };
+
+    const result = await window.dataSdk.create(record);
+
+    if (result.isOk) {
+      if (selectedFile) {
+        try {
+          btnText.textContent = 'Uploading file...';
+          const newPaper = allPapers.find(p => p.title === title && p.authors === authors);
+          if (newPaper) {
+            const { url, size } = await uploadFileToCloud(selectedFile, newPaper.__backendId);
+            
+            // Update the paper with the cloud file URL
+            const updatedPaper = { ...newPaper, file_url: url, file_size: size };
+            await window.dataSdk.update(updatedPaper);
+            
+            showToast('Research paper published to cloud! ☁️');
+          }
+        } catch (err) {
+          showToast('Paper saved but file upload failed. Check your internet connection.', 'error');
+        }
+      } else {
+        showToast('Research paper published!');
+      }
+      showView('browse');
+    } else {
+      errEl.textContent = 'Failed to publish. Please try again.';
+      errEl.style.display = 'block';
+    }
+
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btnText.textContent = 'Publish Paper';
+  }
+
+  // Delete
+  document.getElementById('btn-delete').onclick = () => {
+    if (!deleteMode) {
+      deleteMode = true;
+      document.getElementById('delete-confirm').style.display = 'flex';
+    }
+  };
+
+  function cancelDelete() {
+    deleteMode = false;
+    document.getElementById('delete-confirm').style.display = 'none';
+  }
+
+  async function confirmDelete() {
+    if (!currentPaper) return;
+    const btn = document.getElementById('btn-delete');
+    btn.style.opacity = '0.6';
+    
+    try {
+      // Delete from Supabase cloud storage if file exists
+      if (currentPaper.file_url) {
+        try {
+          const filePath = `papers/${currentPaper.__backendId}`;
+          await supabase.storage
+            .from('research-papers')
+            .list(filePath);
+          
+          const { data: files } = await supabase.storage
+            .from('research-papers')
+            .list(filePath);
+          
+          if (files && files.length > 0) {
+            for (const file of files) {
+              await supabase.storage
+                .from('research-papers')
+                .remove([`${filePath}/${file.name}`]);
+            }
+          }
+        } catch (err) {
+          console.log('Could not delete cloud file');
+        }
+      }
+      
+      // Delete from database
+      const result = await window.dataSdk.delete(currentPaper);
+      if (result.isOk) {
+        showToast('Paper deleted');
+        closeDetail();
+      } else {
+        showToast('Failed to delete', 'error');
+      }
+    } catch (err) {
+      showToast('Failed to delete', 'error');
+    }
+    
+    btn.style.opacity = '1';
+    deleteMode = false;
+    document.getElementById('delete-confirm').style.display = 'none';
+  }
+
+  // Init icons
+  lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dda40d80337fecd',t:'MTc3MzczMjIxNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
